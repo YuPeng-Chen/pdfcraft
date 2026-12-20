@@ -27,6 +27,23 @@
     },
   };
 
+  // Number box beside the text size slider; both show the same size.
+  function linkTextSizeBox(eventBus) {
+    const slider = document.getElementById('editorFreeTextFontSize');
+    const box = document.getElementById('editorFreeTextFontSizeValue');
+    const show = () => {
+      if (document.activeElement !== box) box.value = slider.value;
+    };
+    slider.addEventListener('input', show);
+    eventBus.on('annotationeditorparamschanged', show);
+    box.addEventListener('blur', () => { box.value = slider.value; });
+    box.addEventListener('input', () => {
+      if (!box.value || !box.validity.valid) return;
+      slider.value = box.value;
+      slider.dispatchEvent(new Event('input'));
+    });
+  }
+
   // The viewer announces itself on the embedding page's document.
   function onViewerLoaded(event) {
     if (event.detail.source !== window) return;
@@ -44,6 +61,7 @@
     };
     app.initializedPromise.then(() => {
       app.eventBus.on('annotationeditoruimanager', ({ uiManager }) => { editors = uiManager; });
+      linkTextSizeBox(app.eventBus);
     });
   }
   const host = window.parent.document;
